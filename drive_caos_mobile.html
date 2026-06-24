@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Drive del Caos — U.E.F. Luz del Conocimiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;min-height:100vh;overflow-x:hidden;background:#0a0a0a;}
+
+/* ── SCREENS ── */
+.screen{display:none;width:100%;}
+.screen.active{display:block;}
+
+/* ══════════════════════════
+   S1 — HACKEO
+══════════════════════════ */
+.hack-root{
+  background:#0a0a0a;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:1.2rem;position:relative;overflow:hidden;
+}
+.scanline{
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,100,.012) 2px,rgba(0,255,100,.012) 4px);
+  pointer-events:none;z-index:1;
+}
+.alert-badge{
+  background:#ff4444;color:#fff;font-family:'Share Tech Mono',monospace;
+  font-size:10px;padding:4px 12px;border-radius:3px;letter-spacing:.08em;
+  animation:pulseR 1s infinite;z-index:2;margin-bottom:.9rem;
+  opacity:0;transition:opacity .3s;text-align:center;
+}
+.alert-badge.show{opacity:1;}
+@keyframes pulseR{0%,100%{background:#ff4444;}50%{background:#b00000;}}
+
+.t-wrap{width:100%;max-width:500px;z-index:2;}
+.t-head{
+  background:#111;border:1px solid #1e1e1e;border-radius:7px 7px 0 0;
+  padding:9px 12px;display:flex;align-items:center;gap:7px;
+}
+.dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+.dr{background:#ff5f57;}.dy{background:#febc2e;}.dg{background:#28c840;}
+.t-title{color:#444;font-family:'Share Tech Mono',monospace;font-size:10px;margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.t-body{
+  background:#0d0d0d;border:1px solid #1e1e1e;border-top:none;
+  border-radius:0 0 7px 7px;padding:1.1rem;min-height:240px;
+}
+.tline{
+  color:#00ff64;font-family:'Share Tech Mono',monospace;
+  font-size:13px;line-height:2;
+  opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s;
+}
+.tline.show{opacity:1;transform:translateY(0);}
+.tline.red{color:#ff5555;}
+.tline.yellow{color:#febc2e;}
+.tline.dim{color:#2a2a2a;}
+.tline.big{color:#ff5555;font-size:13px;font-weight:700;letter-spacing:.06em;}
+.glitch{animation:glitch .2s infinite;}
+@keyframes glitch{
+  0%{text-shadow:2px 0 #ff0044,-2px 0 #00ffaa;}
+  50%{text-shadow:-2px 0 #ff0044,2px 0 #00ffaa;}
+  100%{text-shadow:2px 0 #ff0044,-2px 0 #00ffaa;}
+}
+.cursor{display:inline-block;width:8px;height:14px;background:#00ff64;vertical-align:middle;animation:blink .7s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.pbar{width:100%;max-width:500px;height:3px;background:#1a1a1a;border-radius:2px;margin-top:3px;z-index:2;overflow:hidden;opacity:0;transition:opacity .3s;}
+.pfill{height:100%;background:#00ff64;width:0%;transition:width .08s linear;}
+.pbar.show{opacity:1;}
+.hack-btn{
+  margin-top:1.1rem;padding:14px 32px;background:transparent;
+  border:1.5px solid #00ff64;color:#00ff64;
+  font-family:'Share Tech Mono',monospace;font-size:14px;letter-spacing:.1em;
+  cursor:pointer;border-radius:5px;z-index:2;opacity:0;transition:all .3s;
+  text-transform:uppercase;min-width:200px;
+}
+.hack-btn:active{background:#00ff64;color:#0a0a0a;}
+.hack-btn.show{opacity:1;}
+
+/* ══════════════════════════
+   S2 — VISUAL NOVEL
+══════════════════════════ */
+.vn-screen{
+  position:relative;width:100%;height:100vh;min-height:480px;max-height:700px;
+  overflow:hidden;background:#0d0520;
+  display:flex;flex-direction:column;
+}
+.vn-bg{position:absolute;inset:0;background:linear-gradient(180deg,#080214 0%,#120830 45%,#1e0d42 100%);}
+.pixel-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.star{position:absolute;width:2px;height:2px;background:#fff;animation:twinkle 2s infinite;}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+
+/* school bg */
+.vn-school{position:absolute;bottom:0;left:0;right:0;height:55%;}
+.school-building{
+  position:absolute;bottom:28%;left:0;right:0;height:48%;
+  background:#0a0520;border-top:3px solid #2a1060;
+}
+.school-windows{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;}
+.win{width:10px;height:10px;background:#febc2e;}
+.win.off{background:#1a0840;border:1px solid #2a1060;}
+.win.blue{background:#3366ff;}
+.school-sign{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:#0a0520;border:2px solid #6d28d9;
+  padding:5px 12px;font-family:'Press Start 2P',monospace;
+  font-size:6px;color:#8b5cf6;text-align:center;white-space:nowrap;
+}
+.school-ground{position:absolute;bottom:28%;left:0;right:0;height:4px;background:#2a1060;}
+.school-ground2{position:absolute;bottom:24%;left:0;right:0;height:4px;background:#0a0520;}
+
+/* character — takes up middle space */
+.vn-char-area{
+  position:absolute;
+  bottom:calc(28% + 28px);
+  left:50%;transform:translateX(-50%);
+  image-rendering:pixelated;
+  z-index:3;
+}
+
+.vn-scene-label{
+  position:absolute;top:10px;left:12px;
+  font-family:'Press Start 2P',monospace;font-size:7px;
+  color:#4c1d95;letter-spacing:.04em;z-index:4;
+}
+
+/* dialog box — bottom fixed */
+.vn-dialog{
+  position:absolute;bottom:0;left:0;right:0;
+  background:rgba(8,2,20,.97);
+  border-top:2px solid #6d28d9;
+  padding:14px 16px 18px;z-index:10;
+  min-height:130px;
+}
+.vn-name{
+  font-family:'Press Start 2P',monospace;font-size:9px;
+  margin-bottom:10px;letter-spacing:.04em;
+}
+.vn-name.rectora{color:#f59e0b;}
+.vn-name.vicerrectora{color:#34d399;}
+.vn-name.inspectora{color:#f87171;}
+.vn-text{
+  font-family:'Share Tech Mono',monospace;font-size:13px;
+  color:#e2d9f3;line-height:1.65;min-height:50px;padding-right:48px;
+}
+.vn-next{
+  position:absolute;bottom:16px;right:14px;
+  background:transparent;border:1.5px solid #6d28d9;color:#8b5cf6;
+  font-family:'Press Start 2P',monospace;font-size:9px;
+  padding:10px 14px;cursor:pointer;border-radius:4px;
+  min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;
+}
+.vn-next:active{background:#6d28d9;color:#fff;}
+
+/* ══════════════════════════
+   S3 — DRIVE
+══════════════════════════ */
+.drive-root{background:#f8f9fa;min-height:100vh;font-family:'Inter',system-ui,sans-serif;}
+.drive-header{
+  background:#fff;border-bottom:1px solid #e0e0e0;
+  padding:10px 14px;display:flex;align-items:center;gap:10px;
+  position:sticky;top:0;z-index:10;
+}
+.drive-logo{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:#5f6368;flex:1;min-width:0;}
+.drive-logo span{color:#1a73e8;}
+.timer-chip{
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:#ea4335;font-weight:700;padding:4px 8px;
+  border:1.5px solid #ea4335;border-radius:4px;flex-shrink:0;
+}
+.drive-alert{
+  background:#d93025;color:#fff;padding:8px 14px;
+  font-size:11px;font-family:'Share Tech Mono',monospace;
+  letter-spacing:.04em;animation:pulseR 2s infinite;line-height:1.5;
+}
+.drive-main{padding:14px;}
+.breadcrumb{font-size:12px;color:#5f6368;margin-bottom:12px;}
+.breadcrumb span{color:#1a73e8;}
+.sec-title{font-size:11px;color:#5f6368;font-weight:600;margin-bottom:10px;letter-spacing:.04em;text-transform:uppercase;}
+.files-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px;}
+@media(min-width:480px){.files-grid{grid-template-columns:repeat(3,1fr);}}
+.fcard{
+  background:#fff;border:1.5px solid #e0e0e0;border-radius:10px;
+  padding:14px 10px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  position:relative;transition:border-color .2s;
+  -webkit-user-select:none;user-select:none;
+}
+.fcard:active{border-color:#1a73e8;background:#f0f6ff;}
+.fcard.err{border-color:#ea4335;background:#fff8f7;}
+.fcard.err:active{border-color:#b31412;}
+.fcard.done{border-color:#34a853;background:#f0faf2;}
+.fbadge{
+  position:absolute;top:6px;right:6px;background:#ea4335;color:#fff;
+  font-size:9px;padding:2px 5px;border-radius:3px;
+  font-family:'Share Tech Mono',monospace;
+}
+.fcard.done .fbadge{background:#34a853;}
+.ficon{font-size:34px;line-height:1;}
+.fname{font-size:11px;color:#3c4043;text-align:center;line-height:1.3;font-weight:500;}
+.fmeta{font-size:10px;color:#9aa0a6;text-align:center;}
+.progress-row{
+  display:flex;align-items:center;gap:10px;
+  background:#fff;border:1px solid #e0e0e0;border-radius:8px;
+  padding:10px 14px;margin-bottom:16px;
+}
+.progress-label{font-size:12px;color:#5f6368;font-family:'Share Tech Mono',monospace;flex:1;}
+.progress-dots{display:flex;gap:6px;}
+.pdot{width:12px;height:12px;border-radius:50%;background:#e0e0e0;transition:background .3s;}
+.pdot.done{background:#34a853;}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);
+  display:none;align-items:flex-end;justify-content:center;z-index:200;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:#fff;border-radius:16px 16px 0 0;width:100%;max-height:88vh;
+  overflow-y:auto;box-shadow:0 -4px 24px rgba(0,0,0,.2);
+  animation:slideUp .25s ease;
+}
+@media(min-width:600px){
+  .modal-overlay{align-items:center;}
+  .modal{border-radius:12px;max-width:520px;max-height:82vh;}
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mhdr{
+  padding:14px 16px 12px;border-bottom:1px solid #e0e0e0;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:#fff;z-index:5;
+}
+.mtitle{font-size:13px;font-weight:600;color:#3c4043;line-height:1.3;flex:1;padding-right:8px;}
+.mclose{
+  background:none;border:none;font-size:22px;color:#5f6368;
+  cursor:pointer;padding:4px;min-width:36px;min-height:36px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.mbody{padding:16px;}
+.doc-meta{
+  background:#f8f9fa;border-radius:6px;padding:10px 12px;margin-bottom:14px;
+  font-size:11px;color:#5f6368;font-family:'Share Tech Mono',monospace;line-height:1.8;
+}
+.doc-content{
+  font-size:13px;color:#3c4043;line-height:1.7;
+  border-left:3px solid #ea4335;padding-left:12px;margin-bottom:16px;white-space:pre-line;
+}
+.btn-back{
+  display:block;width:100%;padding:14px;background:#1a73e8;color:#fff;
+  border:none;border-radius:8px;font-size:14px;font-weight:600;
+  cursor:pointer;font-family:system-ui,sans-serif;margin-top:4px;
+}
+.btn-back:active{background:#1557b0;}
+.found-count{
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:#9aa0a6;text-align:center;margin-top:10px;
+}
+
+/* ══════════════════════════
+   S4 — CIERRE / PADLET
+══════════════════════════ */
+.close-root{
+  background:#0a0a0a;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;
+  padding:1.4rem 1rem 2rem;gap:1rem;
+}
+.close-t-bar{
+  width:100%;max-width:480px;background:#111;border:1px solid #1e1e1e;
+  border-radius:6px 6px 0 0;padding:8px 12px;display:flex;align-items:center;gap:7px;
+}
+.close-badge{
+  display:inline-block;background:#00ff64;color:#0a0a0a;
+  font-family:'Share Tech Mono',monospace;font-size:10px;
+  padding:4px 14px;border-radius:3px;letter-spacing:.1em;font-weight:700;margin-bottom:.5rem;
+}
+.close-title{
+  font-family:'Press Start 2P',monospace;font-size:9px;
+  color:#e2d9f3;line-height:1.7;margin-bottom:.3rem;text-align:center;
+}
+.close-sub{
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+  color:#555;text-align:center;
+}
+.qr-box{
+  background:#fff;border:3px solid #00ff64;border-radius:12px;
+  padding:16px;cursor:pointer;transition:box-shadow .2s;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.qr-box:active{box-shadow:0 0 24px rgba(0,255,100,.4);}
+.qr-placeholder{
+  width:160px;height:160px;background:#f0f0f0;border-radius:6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+}
+.restart-btn{
+  padding:14px 32px;background:transparent;border:1.5px solid #00ff64;
+  color:#00ff64;font-family:'Share Tech Mono',monospace;font-size:13px;
+  letter-spacing:.1em;cursor:pointer;border-radius:5px;text-transform:uppercase;
+}
+.restart-btn:active{background:#00ff64;color:#0a0a0a;}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+<!-- ═══ S1: HACKEO ═══ -->
+<div class="screen active" id="s1">
+<div class="hack-root">
+  <div class="scanline"></div>
+  <div class="alert-badge" id="badge">⚠ ALERTA DE AUDITORÍA — ACCESO NO AUTORIZADO</div>
+  <div class="t-wrap">
+    <div class="t-head">
+      <div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div>
+      <span class="t-title">auditoria_ministerio_educacion — bash</span>
+    </div>
+    <div class="t-body">
+      <div class="tline" id="t0">$ iniciando conexión institucional...</div>
+      <div class="tline" id="t1">$ autenticando credenciales...</div>
+      <div class="tline red" id="t2">⚠ integridad de archivos comprometida</div>
+      <div class="tline" id="t3">$ Ministerio solicitó archivos urgentes...</div>
+      <div class="tline" id="t4">$ escaneando Drive institucional...</div>
+      <div class="tline dim" id="t5">─────────────────────────────────</div>
+      <div class="tline yellow" id="t6">ESTADO DEL REPOSITORIO:</div>
+      <div class="tline red" id="t7">  [?] PEI 2024-2025 ......... REVISAR</div>
+      <div class="tline red" id="t8">  [?] Plan de Mejoras ....... REVISAR</div>
+      <div class="tline red" id="t9">  [?] Actas Control ......... REVISAR</div>
+      <div class="tline red" id="t10">  [?] Horarios Lab .......... REVISAR</div>
+      <div class="tline red" id="t11">  [?] Cód. Convivencia ...... REVISAR</div>
+      <div class="tline dim" id="t12">─────────────────────────────────</div>
+      <div class="tline big glitch" id="t13">⚠ SE REQUIERE AUDITORÍA</div>
+      <div class="tline" id="t14"><span class="cursor"></span></div>
+    </div>
+  </div>
+  <div class="pbar" id="pb"><div class="pfill" id="pf"></div></div>
+  <button class="hack-btn" id="hbtn" onclick="goTo('s2')">▶ INICIAR EXPERIENCIA</button>
+</div>
+</div>
+
+<!-- ═══ S2: VISUAL NOVEL ═══ -->
+<div class="screen" id="s2">
+<div class="vn-screen">
+  <div class="vn-bg"></div>
+  <div class="pixel-stars" id="stars"></div>
+  <div class="vn-school">
+    <div class="school-building">
+      <div class="school-windows">
+        <div class="win"></div><div class="win off"></div><div class="win blue"></div>
+        <div class="win off"></div><div class="win"></div><div class="win blue"></div>
+        <div class="win"></div><div class="win off"></div><div class="win"></div>
+        <div class="win off"></div><div class="win blue"></div><div class="win off"></div>
+      </div>
+      <div class="school-sign">U.E.F. LUZ DEL<br>CONOCIMIENTO</div>
+    </div>
+    <div class="school-ground"></div>
+    <div class="school-ground2"></div>
+  </div>
+  <canvas id="charCanvas" width="160" height="210" class="vn-char-area"></canvas>
+  <div class="vn-scene-label" id="sceneLabel">Rectorado — 08:47 a.m.</div>
+  <div class="vn-dialog">
+    <div class="vn-name rectora" id="vnName">RECTORA</div>
+    <div class="vn-text" id="vnText"></div>
+    <button class="vn-next" id="vnNext" onclick="nextDialog()">▶</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══ S3: DRIVE ═══ -->
+<div class="screen" id="s3">
+<div class="drive-root">
+  <div class="drive-header">
+    <div class="drive-logo">
+      <svg width="20" height="20" viewBox="0 0 87.3 78">
+        <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
+        <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/>
+        <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/>
+        <path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/>
+        <path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/>
+        <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
+      </svg>
+      Mi <span>Drive</span> — U.E.F. "Luz del Conocimiento"
+    </div>
+    <div class="timer-chip" id="driveTimer">⏱ 05:00</div>
+  </div>
+  <div class="drive-alert">⚠ AUDITORÍA MINISTERIO — encuentra los errores en cada carpeta</div>
+  <div class="drive-main">
+    <div class="progress-row">
+      <span class="progress-label">Carpetas revisadas:</span>
+      <div class="progress-dots">
+        <div class="pdot" id="pd0"></div>
+        <div class="pdot" id="pd1"></div>
+        <div class="pdot" id="pd2"></div>
+        <div class="pdot" id="pd3"></div>
+        <div class="pdot" id="pd4"></div>
+      </div>
+    </div>
+    <div class="breadcrumb"><span>Mi Drive</span> › Gestión Institucional 2024–2025</div>
+    <div class="sec-title">📁 Carpetas — toca para investigar</div>
+    <div class="files-grid">
+      <div class="fcard err" id="fc0" onclick="openDoc(0)">
+        <div class="fbadge" id="fb0">!</div>
+        <div class="ficon">📁</div>
+        <div class="fname">PEI 2024–2025</div>
+        <div class="fmeta">hace 3 años</div>
+      </div>
+      <div class="fcard err" id="fc1" onclick="openDoc(1)">
+        <div class="fbadge" id="fb1">!</div>
+        <div class="ficon">📁</div>
+        <div class="fname">Plan de Mejoras</div>
+        <div class="fmeta">14 mar. 2018</div>
+      </div>
+      <div class="fcard err" id="fc2" onclick="openDoc(2)">
+        <div class="fbadge" id="fb2">!</div>
+        <div class="ficon">📁</div>
+        <div class="fname">Actas Control Interno</div>
+        <div class="fmeta">0 archivos</div>
+      </div>
+      <div class="fcard err" id="fc3" onclick="openDoc(3)">
+        <div class="fbadge" id="fb3">!</div>
+        <div class="ficon">📁</div>
+        <div class="fname">Horarios Laboratorio</div>
+        <div class="fmeta">2 archivos idénticos</div>
+      </div>
+      <div class="fcard err" id="fc4" onclick="openDoc(4)">
+        <div class="fbadge" id="fb4">!</div>
+        <div class="ficon">📁</div>
+        <div class="fname">Código de Convivencia</div>
+        <div class="fmeta">Sin firmas</div>
+      </div>
+    </div>
+    <div class="sec-title">📄 Otros archivos</div>
+    <div class="files-grid">
+      <div class="fcard" style="opacity:.35;pointer-events:none">
+        <div class="ficon">📄</div><div class="fname">Nómina_docentes.xlsx</div><div class="fmeta">hace 2 días</div>
+      </div>
+      <div class="fcard" style="opacity:.35;pointer-events:none">
+        <div class="ficon">📄</div><div class="fname">Calendario_2024.pdf</div><div class="fmeta">hace 5 días</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ S4: CIERRE ═══ -->
+<div class="screen" id="s4">
+<div class="close-root">
+  <div class="close-t-bar">
+    <div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div>
+    <span class="t-title">siguiente_paso.log</span>
+  </div>
+  <div style="text-align:center;z-index:2;">
+    <div class="close-badge">✓ DRIVE REVISADO</div>
+    <h2 class="close-title">¿Qué errores encontraste?</h2>
+    <p class="close-sub">Publica tu hallazgo en el muro digital</p>
+  </div>
+  <p style="font-family:'Share Tech Mono',monospace;font-size:12px;color:#666;text-align:center;line-height:1.8;z-index:2;">
+    Ahora publica el peor error<br>que encontraste en el muro digital
+  </p>
+  <a href="https://padlet.com/jhordanaveros/errores-claros-en-la-gestion-educativa-7vdpz8n6te07he20"
+     target="_blank"
+     style="display:block;width:100%;max-width:340px;text-decoration:none;z-index:2;">
+    <div style="
+      background:linear-gradient(135deg,#00c853,#00897b);
+      border-radius:14px;padding:22px 20px;
+      display:flex;flex-direction:column;align-items:center;gap:12px;
+      box-shadow:0 0 24px rgba(0,200,83,.25);
+      animation:pulseGreen 2s infinite;
+    ">
+      <span style="font-size:48px;">📋</span>
+      <span style="font-family:'Press Start 2P',monospace;font-size:9px;color:#fff;text-align:center;line-height:1.7;letter-spacing:.04em;">
+        PUBLICAR EN<br>EL MURO DIGITAL
+      </span>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:11px;color:rgba(255,255,255,.75);text-align:center;">
+        Toca aquí para ir al Padlet
+      </span>
+      <div style="
+        background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.4);
+        border-radius:8px;padding:8px 20px;
+        font-family:'Share Tech Mono',monospace;font-size:12px;color:#fff;font-weight:700;
+        letter-spacing:.08em;
+      ">▶ ABRIR PADLET</div>
+    </div>
+  </a>
+  @keyframes pulseGreen{0%,100%{box-shadow:0 0 24px rgba(0,200,83,.25);}50%{box-shadow:0 0 36px rgba(0,200,83,.5);}}
+  <button class="restart-btn" onclick="restart()">↺ REINICIAR</button>
+</div>
+</div>
+
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mhdr">
+      <div class="mtitle" id="mtitle"></div>
+      <button class="mclose" onclick="closeModal()">✕</button>
+    </div>
+    <div class="mbody" id="mbody"></div>
+  </div>
+</div>
+
+<script>
+/* ── NAV ── */
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='s2') initVN();
+  if(id==='s3') initDrive();
+}
+
+/* ── S1 ANIMATION ── */
+const tlines=['t0','t1','t2','t3','t4','t5','t6','t7','t8','t9','t10','t11','t12','t13','t14'];
+const tdelays=[300,800,1400,1900,2400,2900,3100,3400,3700,4000,4300,4600,4900,5200,5700];
+document.getElementById('badge').classList.add('show');
+tlines.forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('show');},tdelays[i]));
+setTimeout(()=>{
+  const pb=document.getElementById('pb'),pf=document.getElementById('pf');
+  pb.classList.add('show');let w=0;
+  const iv=setInterval(()=>{w+=2;pf.style.width=w+'%';if(w>=100){clearInterval(iv);document.getElementById('hbtn').classList.add('show');}},25);
+},3200);
+
+/* ── PIXEL ART CHARACTERS (scaled for 160x210 canvas) ── */
+function drawRectora(ctx){
+  ctx.clearRect(0,0,160,210);
+  const p=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+  const s=0.8; // scale factor
+  const px=(x,y,w,h,c)=>p(x*s,y*s,w*s,h*s,c);
+  px(55,105,50,65,'#1e3a5f');
+  px(65,111,30,16,'#fff');
+  px(70,90,20,16,'#d4956a');
+  px(60,58,40,36,'#d4956a');
+  px(60,51,40,14,'#2d1b00');
+  px(52,56,10,16,'#2d1b00');
+  px(98,56,10,16,'#2d1b00');
+  px(68,45,24,11,'#2d1b00');
+  px(68,70,8,6,'#fff');px(70,72,5,3,'#1a1a2e');px(72,73,2,2,'#000');
+  px(84,70,8,6,'#fff');px(86,72,5,3,'#1a1a2e');px(88,73,2,2,'#000');
+  px(67,67,11,3,'#2d1b00');px(82,67,11,3,'#2d1b00');
+  px(77,79,4,3,'#c4855a');
+  px(70,87,7,3,'#c0554a');px(83,87,7,3,'#c0554a');
+  px(38,105,20,48,'#1e3a5f');px(102,105,20,48,'#1e3a5f');
+  px(38,151,20,13,'#d4956a');px(102,151,20,13,'#d4956a');
+  px(24,157,21,4,'#f0f0f0');px(24,162,21,4,'#e0e0e0');
+  px(60,170,18,32,'#2c2c6c');px(82,170,18,32,'#2c2c6c');
+  px(57,200,21,8,'#1a1a1a');px(80,200,21,8,'#1a1a1a');
+  ctx.strokeStyle='#666';ctx.lineWidth=1.5;
+  ctx.strokeRect(67*s,69*s,11*s,8*s);ctx.strokeRect(82*s,69*s,11*s,8*s);
+  ctx.beginPath();ctx.moveTo(78*s,73*s);ctx.lineTo(82*s,73*s);ctx.stroke();
+}
+function drawVicerrectora(ctx){
+  ctx.clearRect(0,0,160,210);
+  const p=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+  const s=0.8;
+  const px=(x,y,w,h,c)=>p(x*s,y*s,w*s,h*s,c);
+  px(57,105,45,64,'#2d5a2d');
+  px(67,111,26,14,'#3a7a3a');
+  px(72,90,16,16,'#c8845a');
+  px(62,58,36,36,'#c8845a');
+  px(62,50,36,13,'#5c3300');
+  px(52,55,13,21,'#5c3300');
+  px(95,55,13,21,'#5c3300');
+  px(95,61,7,32,'#5c3300');
+  px(68,70,7,6,'#fff');px(70,72,4,3,'#1a3a1a');px(72,73,2,2,'#000');
+  px(84,70,7,6,'#fff');px(86,72,4,3,'#1a3a1a');px(88,73,2,2,'#000');
+  px(67,67,10,3,'#5c3300');px(82,67,10,3,'#5c3300');
+  px(78,79,3,3,'#b8744a');
+  px(71,87,18,3,'#c04040');px(69,90,4,3,'#c04040');px(87,90,4,3,'#c04040');
+  px(40,105,20,45,'#2d5a2d');px(100,105,20,45,'#2d5a2d');
+  px(40,148,20,12,'#c8845a');px(100,128,20,12,'#c8845a');
+  px(27,121,16,27,'#f5f5dc');px(29,122,13,5,'#888');px(29,129,13,3,'#ccc');px(29,133,13,3,'#ccc');
+  px(62,170,16,30,'#1a1a4a');px(82,170,16,30,'#1a1a4a');
+  px(59,198,20,8,'#1a1a1a');px(80,198,20,8,'#1a1a1a');
+}
+function drawInspectora(ctx){
+  ctx.clearRect(0,0,160,210);
+  const p=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+  const s=0.8;
+  const px=(x,y,w,h,c)=>p(x*s,y*s,w*s,h*s,c);
+  px(57,105,45,64,'#5a1a1a');
+  px(65,111,29,13,'#fff');
+  px(72,90,16,16,'#d4a070');
+  px(62,58,36,36,'#d4a070');
+  px(59,48,42,14,'#3d0000');
+  px(52,53,13,22,'#3d0000');
+  px(95,53,13,22,'#3d0000');
+  px(62,45,36,8,'#4d0000');
+  px(68,70,7,6,'#fff');px(70,72,4,3,'#1a0000');px(72,73,2,2,'#000');
+  px(84,70,7,6,'#fff');px(86,72,4,3,'#1a0000');px(88,73,2,2,'#000');
+  px(67,66,10,3,'#3d0000');px(82,66,10,3,'#3d0000');
+  px(78,79,3,3,'#c49060');
+  px(70,87,19,3,'#a03030');
+  px(40,105,18,40,'#5a1a1a');px(102,105,18,40,'#5a1a1a');
+  px(40,143,18,11,'#d4a070');px(102,123,18,11,'#d4a070');
+  px(117,118,5,3,'#d4a070');
+  px(24,131,22,18,'#f5a623');px(24,128,13,5,'#e8941a');px(26,135,19,3,'#fff');px(26,140,16,3,'#fff');
+  px(62,170,16,30,'#2a0000');px(82,170,16,30,'#2a0000');
+  px(59,198,20,8,'#1a1a1a');px(80,198,20,8,'#1a1a1a');
+}
+
+/* ── VN ── */
+const dialogs=[
+  {name:'RECTORA',cls:'rectora',scene:'Rectorado — 08:47 a.m.',draw:drawRectora,
+   text:'El Ministerio acaba de llamar. Necesitan todos los archivos de gestión institucional en dos horas. El PEI, el plan de mejoras, las actas... todo.'},
+  {name:'VICERRECTORA',cls:'vicerrectora',scene:'Pasillo principal — 08:52 a.m.',draw:drawVicerrectora,
+   text:'Rectora, yo tenía todo organizado en el Drive... pero no recuerdo cuándo fue la última vez que revisé esas carpetas. Déjeme ver qué hay.'},
+  {name:'INSPECTORA',cls:'inspectora',scene:'Sala de reuniones — 08:55 a.m.',draw:drawInspectora,
+   text:'Alguien tiene que entrar al Drive y revisar bien qué tenemos. El Ministerio no puede esperar más.'},
+  {name:'RECTORA',cls:'rectora',scene:'Rectorado — 08:58 a.m.',draw:drawRectora,
+   text:'Voy a entrar al Drive ahora mismo. Necesito que alguien revise cada carpeta y me diga exactamente qué encontró.'}
+];
+let dlgIdx=0,vnCanvas,vnCtx;
+function initVN(){
+  vnCanvas=document.getElementById('charCanvas');
+  vnCtx=vnCanvas.getContext('2d');
+  generateStars();dlgIdx=0;showDialog(0);
+}
+function generateStars(){
+  const c=document.getElementById('stars');c.innerHTML='';
+  for(let i=0;i<35;i++){
+    const s=document.createElement('div');s.className='star';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*60+'%';
+    s.style.animationDelay=Math.random()*2+'s';
+    s.style.animationDuration=(1.5+Math.random())+'s';
+    c.appendChild(s);
+  }
+}
+function showDialog(i){
+  const d=dialogs[i];
+  document.getElementById('vnName').textContent=d.name;
+  document.getElementById('vnName').className='vn-name '+d.cls;
+  document.getElementById('sceneLabel').textContent=d.scene;
+  typeText('vnText',d.text);
+  d.draw(vnCtx);
+  document.getElementById('vnNext').textContent=i===dialogs.length-1?'▶ ENTRAR AL DRIVE':'▶';
+}
+let typeIv=null;
+function typeText(elId,text){
+  clearInterval(typeIv);
+  const el=document.getElementById(elId);el.textContent='';let i=0;
+  typeIv=setInterval(()=>{el.textContent+=text[i];i++;if(i>=text.length)clearInterval(typeIv);},22);
+}
+function nextDialog(){
+  dlgIdx++;
+  if(dlgIdx>=dialogs.length)goTo('s3');
+  else showDialog(dlgIdx);
+}
+
+/* ── DRIVE ── */
+let driveSeconds=300,driveTimer,docsRevealed=new Set();
+function initDrive(){
+  clearInterval(driveTimer);driveSeconds=300;docsRevealed.clear();
+  for(let i=0;i<5;i++){
+    document.getElementById('fc'+i).classList.remove('done');
+    document.getElementById('fc'+i).classList.add('err');
+    document.getElementById('fb'+i).textContent='!';
+    document.getElementById('pd'+i).classList.remove('done');
+  }
+  driveTimer=setInterval(()=>{
+    driveSeconds--;
+    if(driveSeconds<=0){clearInterval(driveTimer);document.getElementById('driveTimer').textContent='⏱ 00:00';return;}
+    const m=Math.floor(driveSeconds/60).toString().padStart(2,'0');
+    const s=(driveSeconds%60).toString().padStart(2,'0');
+    document.getElementById('driveTimer').textContent='⏱ '+m+':'+s;
+    if(driveSeconds<=60)document.getElementById('driveTimer').style.color='#ff4444';
+  },1000);
+}
+
+const docs=[
+  {icon:'📁',title:'PEI_2024-2025 — Gestión Institucional',
+   meta:'Propietario: Rectorado | Tamaño: 0 KB\nÚltima modificación: hace 3 años | Accesos: 0',
+   content:'Esta carpeta no contiene ningún archivo.\n\nSolo existe:\nPEI_2019_borrador_incompleto.docx\n(Nunca finalizado, sin aprobación del Consejo Ejecutivo)'},
+  {icon:'📄',title:'Plan_Mejoras_FINAL_v3.docx',
+   meta:'Autor: Lic. Marco Suárez (ya no labora aquí)\nCreado: 14/03/2018 | Páginas: 2 de 12 completas',
+   content:'"...meta institucional para el año 2018:\nreducción del índice de repitencia en un 10%..."\n\n[Páginas 3-12: EN BLANCO]\nSin firma del Rector. Sin aprobación.'},
+  {icon:'📁',title:'Actas_Control_Interno/ — Sin contenido',
+   meta:'Archivos: 0 | Subcarpetas: 0\nÚltima actividad: desconocida',
+   content:'[CARPETA COMPLETAMENTE VACÍA]\n\nNota encontrada — bloc_notas_oct2023.txt:\n"Recordatorio: hacer las actas ANTES\nde la visita del Distrito.\nQue nadie diga nada. — Inspectoría, oct. 2023"'},
+  {icon:'📊',title:'Horario_Laboratorio_2024A.xlsx',
+   meta:'2 archivos idénticos | Modificado: hace 2 días',
+   content:'Lunes 07:30–09:10 → 8vo A: Lab. Informática\nLunes 07:30–09:10 → 8vo B: Lab. Informática\nLunes 07:30–09:10 → 9no A: Lab. Informática\n\nCapacidad: 30 computadoras\nEstudiantes asignados: 90+\n\nHorario_2024B.xlsx = contenido idéntico'},
+  {icon:'📄',title:'Codigo_Convivencia_Firmado.pdf',
+   meta:'Fecha: septiembre 2019 | Páginas: 34\nEstado: DESACTUALIZADO',
+   content:'FIRMAS:\n✓ Rector/a ............... FIRMADO\n✗ Vicerrector/a ......... SIN FIRMA\n✗ Inspector/a General ... SIN FIRMA\n✗ Consejo Estudiantil ... SIN FIRMA\n✗ DECE .................. SIN FIRMA\n✗ Comité de Padres ...... SIN FIRMA\n\nSocialización con padres: NO REALIZADA\nÚltima actualización: NUNCA'}
+];
+
+function openDoc(i){
+  const d=docs[i];
+  docsRevealed.add(i);
+  // mark as visited
+  document.getElementById('fc'+i).classList.remove('err');
+  document.getElementById('fc'+i).classList.add('done');
+  document.getElementById('fb'+i).textContent='✓';
+  document.getElementById('pd'+i).classList.add('done');
+
+  document.getElementById('mtitle').textContent=d.icon+' '+d.title;
+  document.getElementById('mbody').innerHTML=`
+    <div class="doc-meta">${d.meta.replace(/\n/g,'<br>')}</div>
+    <div class="doc-content">${d.content.replace(/\n/g,'<br>')}</div>
+    <div class="found-count">${docsRevealed.size} de ${docs.length} carpetas investigadas</div>
+    <button class="btn-back" onclick="closeModal()" style="margin-top:14px;">
+      ${docsRevealed.size>=docs.length?'✓ VER SIGUIENTE PASO':'← Volver al Drive'}
+    </button>
+  `;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+  if(docsRevealed.size>=docs.length){
+    clearInterval(driveTimer);
+    setTimeout(()=>goTo('s4'),400);
+  }
+}
+
+function restart(){
+  dlgIdx=0;clearInterval(driveTimer);docsRevealed.clear();
+  goTo('s1');
+  tlines.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show');});
+  document.getElementById('pb').classList.remove('show');
+  document.getElementById('pf').style.width='0%';
+  document.getElementById('hbtn').classList.remove('show');
+  document.getElementById('badge').classList.remove('show');
+  setTimeout(()=>{
+    document.getElementById('badge').classList.add('show');
+    tlines.forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('show');},tdelays[i]));
+    setTimeout(()=>{
+      const pb=document.getElementById('pb'),pf=document.getElementById('pf');
+      pb.classList.add('show');let w=0;
+      const iv=setInterval(()=>{w+=2;pf.style.width=w+'%';if(w>=100){clearInterval(iv);document.getElementById('hbtn').classList.add('show');}},25);
+    },3200);
+  },200);
+}
+</script>
+</body>
+</html>
